@@ -1,5 +1,7 @@
 # Changelog
 
+[![commits since latest release](https://img.shields.io/github/commits-since/imazen/how-far/latest?style=flat-square)](https://github.com/imazen/how-far/releases)
+
 ## [Unreleased]
 
 ### QUEUED BREAKING CHANGES
