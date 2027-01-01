@@ -689,7 +689,7 @@ footer .brand {
 @media (prefers-reduced-motion: reduce) { .track span { transition: none; } }
 
 /* Reserve the same space across scenarios so playback never shifts the page. */
-.demo-body { min-height: 620px; }
+.demo-body { min-height: 650px; }
 .tree-panel { min-height: 620px; }
 .track { position: relative; }
 .track .unknown-part { position: absolute; right: 0; top: 0; background: repeating-linear-gradient(135deg, #d3c8aa, #d3c8aa 3px, #eee9df 3px, #eee9df 6px); }

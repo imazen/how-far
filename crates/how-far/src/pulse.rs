@@ -617,38 +617,6 @@ impl Pulse for Inert {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::ProgressExt;
-    use alloc::format;
-
-    #[test]
-    fn no_pulse_children_are_the_static_and_need_no_allocation() {
-        let parts = [
-            PhaseSpec::new("a", 1, Total::Exact(1)),
-            PhaseSpec::new("b", 1, Total::Exact(1)),
-        ];
-        let children = NoPulse.split(Execution::Sequence, &parts).unwrap();
-        for child in children {
-            assert!(child.pulse.is_none(), "no boxed pulse");
-            assert!(core::ptr::addr_eq(child.pulse(), &NoPulse));
-            assert!(!child.may_stop() && !child.may_report());
-            assert!(child.live().is_none());
-            assert_eq!(child.step(5), Ok(()));
-            assert_eq!(
-                format!("{:?}", child.paced(1)),
-                "Paced { live: false, pending: 0, every: 1 }"
-            );
-            child.finish(Outcome::Succeeded).unwrap();
-        }
-        assert_eq!(
-            NoPulse.split(Execution::Sequence, &[]).err(),
-            Some(PlanError::EmptyOrZeroWeight)
-        );
-    }
-}
-
 /// An owned, cloneable pulse that retains planning and cancellation capabilities.
 /// The original phase owner alone may finish it. Requires pointer atomics.
 ///
@@ -726,5 +694,37 @@ impl Pulse for SharedPulse {
     }
     fn share(&self) -> Result<SharedPulse, PlanError> {
         Ok(self.clone())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::ProgressExt;
+    use alloc::format;
+
+    #[test]
+    fn no_pulse_children_are_the_static_and_need_no_allocation() {
+        let parts = [
+            PhaseSpec::new("a", 1, Total::Exact(1)),
+            PhaseSpec::new("b", 1, Total::Exact(1)),
+        ];
+        let children = NoPulse.split(Execution::Sequence, &parts).unwrap();
+        for child in children {
+            assert!(child.pulse.is_none(), "no boxed pulse");
+            assert!(core::ptr::addr_eq(child.pulse(), &NoPulse));
+            assert!(!child.may_stop() && !child.may_report());
+            assert!(child.live().is_none());
+            assert_eq!(child.step(5), Ok(()));
+            assert_eq!(
+                format!("{:?}", child.paced(1)),
+                "Paced { live: false, pending: 0, every: 1 }"
+            );
+            child.finish(Outcome::Succeeded).unwrap();
+        }
+        assert_eq!(
+            NoPulse.split(Execution::Sequence, &[]).err(),
+            Some(PlanError::EmptyOrZeroWeight)
+        );
     }
 }
