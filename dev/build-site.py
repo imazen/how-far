@@ -24,6 +24,8 @@ PAGES = {
 
 def content(source):
     text = (ROOT / source).read_text()
+    # Zola collapses the repeated hyphen in the README badge target.
+    text = text.replace('href="#license--support"', 'href="#license-support"')
     text = re.sub(r'^# [^\n]*\n', '', text, count=1).lstrip()
     def link(match):
         label, url = match.groups()
